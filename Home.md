@@ -1,5 +1,3 @@
-GSCS Wiki
-
 | Version History | Updated At | 
 |-----------------|------------|
 | v0.1 | 3/16/15 | 
