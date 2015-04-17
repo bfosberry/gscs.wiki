@@ -1,4 +1,4 @@
-A GSCS repository is defined as a stack of related components, often pluggable, and a metadata json, defining how these components interact.
+A GSCS repository is defined as a stack of related components, often reusable, and a metadata json, defining how these components interact.
 
 ### Components
 
@@ -12,14 +12,10 @@ The storage container offloads the persistent storage of the game server contain
 
 This container is where the relevant game server is downloaded, configured and executed. Ideally downloading is done during the build stage. Configuration can be done via etc, consul, or environment, and from here must be written to whatever configuration file format the game server understands. The game server is run in the foreground of the container, and so can be stopped using standard container signals.
 
-#### Controller
+#### Controller (optional)
 
-Any changes other than standard start/stop/restart/logs actions should be triggered against an ephemeral container. This container should exist only as long as it takes to complete the action. This container can mount volumes exposed by the primary container, and can interact with exposed ports of the container, however will not be running on the same filesystem since it will be in a different container. It CAN run using the same image, to gain access to any CLI tooling, however sockets local to the main container will need to be proxied by exposed ports. 
+Any changes other than standard start/stop/restart/get_logs actions should be triggered against an ephemeral container. This container should exist only as long as it takes to complete the action. This container can mount volumes exposed by the primary container, and can interact with exposed ports of the primary container, however will not be running on the same filesystem since it will be in a different container. It CAN run using the same image, to gain access to any CLI tooling, however sockets local to the primary container will need to be proxied by exposed via ports. 
 
-#### Watcher
-Typical GSCS requirements look like this
-* metadata.json
-* Storage image
-* Game server docker image
-* Controller docker image
-* Watcher dockerimage
+#### Watcher (optional)
+
+Any information needing to be extracted from the game server in an automated fashion, e.g. generated keys, stats, etc, should be done so using a separate monitor container. As with the controller component, the watcher can have access to any volumes and exposed ports it needs, and can use the same container image, however local sockets would need to be proxied to exposed ports. A typical implementation would be to run a watcher container to sleep for 5 seconds, and the read the logs for changes parsing for keywords, or querying the remote socket of the game server for a healthcheck.
