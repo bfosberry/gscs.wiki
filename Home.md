@@ -1,9 +1,8 @@
 GSCS Wiki
 
-Version History
-Updated At 
- v0.1 
- 3/16/15 
+| Version History | Updated At | 
+|-----------------|------------|
+| v0.1 | 3/16/15 | 
 
 GSCS (Game Server Container Spec) is a set of guidelines, tools, schemas, and documents, aimed at simplifying and standardizing the process of containerizing and deploying game servers. 
 
