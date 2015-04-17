@@ -1,1 +1,0 @@
-This page provides documentation on deploying game server containers in docker.
