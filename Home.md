@@ -5,13 +5,13 @@ Updated At
  v0.1 
  3/16/15 
 
-## Overview
-
 GSCS (Game Server Container Spec) is a set of guidelines, tools, schemas, and documents, aimed at simplifying and standardizing the process of containerizing and deploying game servers. 
 
 Contaized game servers compatible with this specification benefit from being compatible with a wide variety of standard container deployments, and docker PAAS, as well as being pluggable into any compatible GSCS orchestrator. 
 
 By building an orchestrator compatible with GSCS containers, you gain the ability to deploy existing open source GSCS container images, alongside custom built ones. 
+
+For more details, see the [overview documentation](Overview)
 
 ## Building
 
