@@ -17,12 +17,12 @@ By building an orchestrator compatible with GSCS containers, you gain the abilit
 
 Building a new game server container involves creating several repositories and Dockerfiles for the various supporting containers, as well as a compatible metadata file, defining how the components interact and get configured.
 
-For a detailed guide on how to do this, see the documentation on (building a game server.)[Building a game server]
+For a detailed guide on how to do this, see the documentation on [building a game server.](Building a game server)
 
 ## Deploying
 
 Deploying a game server involves writing configuration, starting several containers, controlling and monitoring the running system. This process is heavily guided by the contents of the metadata for that specific game server.
 
-For a detailed guide on how to do this, see the documentation on (deploying a game server)[Deploying a game server]
+For a detailed guide on how to do this, see the documentation on [deploying a game server](Deploying a game server)
 
-Also check out the list of compatible GSCS repos (here)[registry]
+Also check out the list of compatible GSCS repos in the [repository registry](Repository-Registry)
