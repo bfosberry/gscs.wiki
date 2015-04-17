@@ -11,7 +11,7 @@ Contaized game servers compatible with this specification benefit from being com
 
 By building an orchestrator compatible with GSCS containers, you gain the ability to deploy existing open source GSCS container images, alongside custom built ones. 
 
-For more details, see the [overview documentation](Overview)
+For more details, see the [overview.](Overview)
 
 ## Building
 
