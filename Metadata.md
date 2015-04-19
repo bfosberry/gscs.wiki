@@ -1,1 +1,36 @@
-Metadata
+The GSCS Metadata defines how a specific game server stack is deployed, configured, controlled, and monitored. A central schema defines the overall structure, which of these components are required, and what data types the various elements of the json should be. This document will guide creating and editing metadata files. 
+
+### Structure
+
+The structure of the metadata file is validated by the [central schema](https://github.com/bfosberry/gscs/blob/master/schemata/metadata.json). To verify your metadata file is valid, you can implement json validation in your infrastructure, or use simple online tools like this one: http://json-schema-validator.herokuapp.com/
+
+#### Info
+
+The Info section allows for configuration of general definitions, such as name, version, docker repos, resources usage, as well as how the game server stack should be configured.
+
+### Provides
+
+Any information extracted from the game server container is listed here. This data will be available in via the configuration mechanism, currently this is only etcd. As such any provided data should be available via /_$SERVER_ID/provides/$key/.
+
+By default it is assumed that an error message may be returned via this mechanism.
+
+### Responds To 
+
+Any non-standard actions that can be performed against the game server, such as GC and other automated actions, are listed here. These actions are performed as single execution of an ephemeral controller container, providing the action name and any other parameters via the command line. 
+
+### Requires 
+
+All values needed to configure the game server are listed here. When a game server is deployed, any variables listed here must be set via the configuration method specified in the info section. Scripting inside the container should catch when required values are not present, and handle that contingency with defaults or appropriate error messages
+
+
+### Maps
+
+A list of maps provided by the game server is listed here, this can be used to dynamically populated server lists and scripts, however it is possible that other maps can be added manually, or via steam host collections, which cannot be accounted for. As such this map list should not be relied on in cases where it is possible to add other maps behind the scenes.
+
+### Mods
+
+A list of compatible, and containerized mods is listed here. Each entry should have an affiliated docker image, with the appropriate mod made available via a volume mount. When starting a game server container with mods, the mod storage container should be started first, with the primary container started after, mounting the volumes from the mod storage container. During startup,  the primary game server container should run scripts to copy/link the content to the required folders in the structure of the game server.
+
+### Ports
+
+Each inbound port required for the game server is listed here. Any paired ports, i.e. a port where there is both a tcp and udp bind, should be bound to the same external port. Depending on the game server, it may be necessary to statically configure ports and maintain that binding when the game server is re-created/migrated, so that bookmarked game servers are still accessible. 
