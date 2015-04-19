@@ -22,4 +22,4 @@ Any information needing to be extracted from the game server in an automated fas
 
 ### Metadata
 
-The metadata json file adheres the the (schema defined in this repo](https://github.com/bfosberry/gscs/blob/master/schemata/metadata.json), and describes how the game server stack is deployed, configured, controlled and monitored. It also provides basic information like maps, available mods, cpu and memory shares, and ports. For more info on the metadata file, view the [metadata documentation](Metadata)
+The metadata json file adheres the the [schema defined in this repo](https://github.com/bfosberry/gscs/blob/master/schemata/metadata.json), and describes how the game server stack is deployed, configured, controlled and monitored. It also provides basic information like maps, available mods, cpu and memory shares, and ports. For more info on the metadata file, view the [metadata documentation](Metadata)
