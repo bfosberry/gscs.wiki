@@ -10,7 +10,7 @@ The Info section allows for configuration of general definitions, such as name, 
 
 ### Provides
 
-Any information extracted from the game server container is listed here. This data will be available in via the configuration mechanism, currently this is only etcd. As such any provided data should be available via /_$SERVER_ID/provides/$key/.
+Any information extracted from the game server container is listed here. This data will be available in via the configuration mechanism, currently this is only etcd. As such any provided data should be available via `/_$SERVER_ID/provides/$key/`.
 
 By default it is assumed that an error message may be returned via this mechanism.
 
