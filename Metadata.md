@@ -16,7 +16,7 @@ The Info section allows for configuration of general definitions, such as name, 
 |docker_repo|required|The docker repo for the primary game server container image|
 |watcher_repo|optional|The docker repo for the watcher container image|
 |controller_repo|optional|The docker repo for the controller container image|
-|shares||required|The resource shares required for the container, see the documentation on Shares|
+|shares|required|The resource shares required for the container, see the documentation on Shares|
 |configure_with|required|What method the game server should be configured with, currently only `etcd` is supported|
 
 ### Provides
