@@ -16,7 +16,7 @@ The Info section allows for configuration of general definitions, such as name, 
 |docker_repo|required|The docker repo for the primary game server container image|
 |watcher_repo|optional|The docker repo for the watcher container image|
 |controller_repo|optional|The docker repo for the controller container image|
-|shares|required|The resource shares required for the container, see the documentation on [shares](#Shares)|
+|shares|required|The resource shares required for the container, see the documentation on [Shares](#hares)|
 |configure_with|required|What method the game server should be configured with, currently only `etcd` is supported|
 
 #### Shares
@@ -48,6 +48,24 @@ By default it is assumed that an error message may be returned via this mechanis
 ### Responds To 
 
 Any non-standard actions that can be performed against the game server, such as GC and other automated actions, are listed here. These actions are performed as single execution of an ephemeral controller container, providing the action name and any other parameters via the command line. 
+
+|Field|Required|Description|
+|----------|------------|-----------|
+|name|required|The readable name of the action|
+|key|required|The key of the action, used to execute it on the controller, should be similar to name, but not explicitly human readable|
+|args|required|list of arguments the action requires to execute, see the secion on [Args](#args)|
+        
+
+#### Args
+
+Actions can specify lists of arguments needed to execute on the controller
+
+|Field|Required|Description|
+|----------|------------|-----------|
+|name|required|The readable name of the argument|
+|key|required|The key of the argument, used to execute it on the controller, should be similar to name, but not explicitly human readable|
+|data_type|required|The data type of the argument (string|integer|boolean)|
+|description|optional|A readable description of the argument|
 
 ### Requires 
 
