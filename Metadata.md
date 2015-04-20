@@ -16,8 +16,20 @@ The Info section allows for configuration of general definitions, such as name, 
 |docker_repo|required|The docker repo for the primary game server container image|
 |watcher_repo|optional|The docker repo for the watcher container image|
 |controller_repo|optional|The docker repo for the controller container image|
-|shares|required|The resource shares required for the container, see the documentation on Shares|
+|shares|required|The resource shares required for the container, see the documentation on [Shares](#Shares)|
 |configure_with|required|What method the game server should be configured with, currently only `etcd` is supported|
+
+#### Shares
+
+Shares define what resources the container needs to run, based on scale. Shares should not be used as an absolute prediction of resource usage. The accuracy of this scaled metric depends on how accurate the original metric was, and how linearly this value scales at for that game server. One memory share is one Mb or memory, and one cpu share is 0.1% of one cpu.
+
+|Field|Required|Description|
+|----------|------------|-----------|
+|cpu_shares|required|How many base cpu shares should be allocated|
+|mem_shares|required|How much base memory should be allocated|
+|cpu_shares_per_slot|required|How many base cpu shares should be allocated per server slot|
+|mem_shares_per_slot|required|How much base memory should be allocated| per server slot|
+
 
 ### Provides
 
