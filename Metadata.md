@@ -39,7 +39,7 @@ By default it is assumed that an error message may be returned via this mechanis
 |Field|Required|Description|
 |----------|------------|-----------|
 |name|required|The readable name of the provided data|
-|data_type|required|The data type of the provided data (string|integer|boolean)|
+|data_type|required|The data type of the provided data (string/integer/boolean)|
 |key|required|The key of the provided data, indicating where it can be accessed, should be similar to name, but not explicitly human readable|
 |default_value|required|What value should be assumed should the key not be set|
 |visible|required|Whether the provided data should be visible or hidden, hidden values could be used internally|
@@ -64,7 +64,7 @@ Actions can specify lists of arguments needed to execute on the controller
 |----------|------------|-----------|
 |name|required|The readable name of the argument|
 |key|required|The key of the argument, used to execute it on the controller, should be similar to name, but not explicitly human readable|
-|data_type|required|The data type of the argument (string|integer|boolean)|
+|data_type|required|The data type of the argument (string/integer/boolean)|
 |description|optional|A readable description of the argument|
 
 ### Requires 
