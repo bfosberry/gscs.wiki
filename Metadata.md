@@ -8,6 +8,17 @@ The structure of the metadata file is validated by the [central schema](https://
 
 The Info section allows for configuration of general definitions, such as name, version, docker repos, resources usage, as well as how the game server stack should be configured.
 
+|Field|Required|Description|
+|----------|------------|-----------|
+|name|required|The repo name|
+|version|required|The version of this repo|
+|schema_version|required|Which schema version this repo adheres to|
+|docker_repo|required|The docker repo for the primary game server container image|
+|watcher_repo|optional|The docker repo for the watcher container image|
+|controller_repo|optional|The docker repo for the controller container image|
+|shares||required|The resource shares required for the container, see the documentation on Shares|
+|configure_with|required|What method the game server should be configured with, currently only `etcd` is supported|
+
 ### Provides
 
 Any information extracted from the game server container is listed here. This data will be available in via the configuration mechanism, currently this is only etcd. As such any provided data should be available via `/_$SERVER_ID/provides/$key/`.
