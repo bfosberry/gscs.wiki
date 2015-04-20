@@ -43,7 +43,7 @@ By default it is assumed that an error message may be returned via this mechanis
 |key|required|The key of the provided data, indicating where it can be accessed, should be similar to name, but not explicitly human readable|
 |default_value|required|What value should be assumed should the key not be set|
 |visible|required|Whether the provided data should be visible or hidden, hidden values could be used internally|
-|description|required|A description of what the provided data is|
+|description|optional|A description of the provided data|
 
 ### Responds To 
 
@@ -69,8 +69,16 @@ Actions can specify lists of arguments needed to execute on the controller
 
 ### Requires 
 
-All values needed to configure the game server are listed here. When a game server is deployed, any variables listed here must be set via the configuration method specified in the info section. Scripting inside the container should catch when required values are not present, and handle that contingency with defaults or appropriate error messages
+All values needed to configure the game server are listed here. When a game server is deployed, any variables listed here must be set via the configuration method specified in the info section. Scripting inside the container should catch when required values are not present, and handle that contingency with defaults or appropriate error messages.
 
+|Field|Required|Description|
+|----------|------------|-----------|
+|name|required|The readable name of the required value|
+|data_type|required|The data type of the required value (string/integer/boolean)|
+|key|required|The key of the required value, indicating where it can be accessed, should be similar to name, but not explicitly human readable|
+|default_value|required|What the required value should be initialized as|
+|visible|required|Whether the required field should be visible or hidden from the end user|
+|description|optional|A description of the required value|
 
 ### Maps
 
