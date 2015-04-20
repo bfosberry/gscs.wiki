@@ -16,7 +16,7 @@ The Info section allows for configuration of general definitions, such as name, 
 |docker_repo|required|The docker repo for the primary game server container image|
 |watcher_repo|optional|The docker repo for the watcher container image|
 |controller_repo|optional|The docker repo for the controller container image|
-|shares|required|The resource shares required for the container, see the documentation on [Shares](#Shares)|
+|shares|required|The resource shares required for the container, see the documentation on [shares](#Shares)|
 |configure_with|required|What method the game server should be configured with, currently only `etcd` is supported|
 
 #### Shares
@@ -30,12 +30,20 @@ Shares define what resources the container needs to run, based on scale. Shares 
 |cpu_shares_per_slot|required|How many base cpu shares should be allocated per server slot|
 |mem_shares_per_slot|required|How much base memory should be allocated| per server slot|
 
-
 ### Provides
 
 Any information extracted from the game server container is listed here. This data will be available in via the configuration mechanism, currently this is only etcd. As such any provided data should be available via `/_$SERVER_ID/provides/$key/`.
 
 By default it is assumed that an error message may be returned via this mechanism.
+
+|Field|Required|Description|
+|----------|------------|-----------|
+|name|required|The readable name of the provided data|
+|data_type|required|The data type of the provided data (string|integer|boolean)|
+|key|required|The key of the provided data, indicating where it can be accessed, should be similar to name, but not explicitly human readable|
+|default_value|required|What value should be assumed should the key not be set|
+|visible|required|Whether the provided data should be visible or hidden, hidden values could be used internally|
+|description|required|A description of what the provided data is|
 
 ### Responds To 
 
