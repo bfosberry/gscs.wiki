@@ -84,9 +84,26 @@ All values needed to configure the game server are listed here. When a game serv
 
 A list of maps provided by the game server is listed here, this can be used to dynamically populated server lists and scripts, however it is possible that other maps can be added manually, or via steam host collections, which cannot be accounted for. As such this map list should not be relied on in cases where it is possible to add other maps behind the scenes.
 
+|Field|Required|Description|
+|----------|------------|-----------|
+|name|required|The name of the map|
+|description|optional|A description of the map|
+|image_url|required|A url to an image of the map|
+
 ### Mods
 
 A list of compatible, and containerized mods is listed here. Each entry should have an affiliated docker image, with the appropriate mod made available via a volume mount. When starting a game server container with mods, the mod storage container should be started first, with the primary container started after, mounting the volumes from the mod storage container. During startup,  the primary game server container should run scripts to copy/link the content to the required folders in the structure of the game server.
+
+|Field|Required|Description|
+|----------|------------|-----------|
+|name|required|The name of the mod|
+|key|required|The key of the mod, indicating where it can be accessed, should be similar to name, but not explicitly human readable|
+|description|optional|A description of the mod|
+|docker_repo|required|The docker repo of the mod container|
+|mod_type|required|The type/category of the mod|
+|versions|required|A list of string versions supported by the mod|
+|maps|required|A list of game maps added by this mod mod, see [Maps](#maps)|
+|shares|required|The resource shared required by this mod, see [Shares](#shares)|
 
 ### Ports
 
