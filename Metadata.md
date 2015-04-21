@@ -108,3 +108,11 @@ A list of compatible, and containerized mods is listed here. Each entry should h
 ### Ports
 
 Each inbound port required for the game server is listed here. Any paired ports, i.e. a port where there is both a tcp and udp bind, should be bound to the same external port. Depending on the game server, it may be necessary to statically configure ports and maintain that binding when the game server is re-created/migrated, so that bookmarked game servers are still accessible. 
+
+|Field|Required|Description|
+|----------|------------|-----------|
+|name|required|The name of the port|
+|description|optional|A description of the port|
+|port|required|The port number|
+|protocol|required|The protocol of the port, (tcp/udp)|
+|dynamic|required|Whether the inner port needs to equal the outer port, dynamic means they don't need to match and can be dynamically assigned|
