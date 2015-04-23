@@ -53,6 +53,7 @@ Any non-standard actions that can be performed against the game server, such as 
 |----------|------------|-----------|
 |name|required|The readable name of the action|
 |key|required|The key of the action, used to execute it on the controller, should be similar to name, but not explicitly human readable|
+|description|optional|A readable description of the responded data|
 |args|required|list of arguments the action requires to execute, see the secion on [Args](#args)|
         
 
