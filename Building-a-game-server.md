@@ -287,12 +287,205 @@ In our example the ports we will be using are all standard source server ports. 
 
 ### Images
 
+Now the metadata is built we can construct the various images we'll require to manage the stack.
+
 #### Storage Image
+
+For storage all we need is a simple container that will persist beyond a single instance of the game server container, to preserve certain files via volume mounts.
+
+Here is a simple storage Dockerfile
+
+```
+FROM ubuntu
+MAINTAINER bfosberry
+
+VOLUME /opt/data
+```
+
+Make sure that the `FROM` repo is the same, or is from the same base as your other repos are. Also, ensure that the volumes exposed in the storage image, are suitable for your game server container. It is possible to define more specific volume mounts within the storage container, targeting specific folders on the primary container, however this makes the storage container less generic. After starting your primary container, you can symlink local folders to those within volumes which allows the use of a single storage image with multiple folder structures and different game server images.
 
 #### Mod Images
 
+Mod images work more or less the same way as storage images, however instead of storing and serving content, they serve read-only content.
+
+As with the storage image, these images should share the same base, or ancestor as the main game server container.
+
+A mod image must download the mod files as part of the Dockerfile steps during the build, or on startup, via an entrypoint script. Downloading files at startup provides a larger image, with shorter container start times.
+
+Here is an example of serving TF2 Content for Garrys Mod directly into a /opt/mods folder on the game server container. `steam_base` is a base image with steamcmd and some dependencies installed. 
+
+```
+FROM bfosberry/steam_base
+MAINTAINER bfosberry
+
+# prep data folder
+RUN mkdir -p /opt/mods/tf2-content
+WORKDIR /opt/mods/tf2-content
+
+RUN /opt/steam/steamcmd.sh +force_install_dir "/opt/mods/tf2-content/" +login anonymous  +app_update 232250 +quit
+ENTRYPOINT /bin/bash
+VOLUME /opt/mods/tf2-content
+```
+
 #### Game Server Image
+
+The game server image is by far the most complex. It should:
+
+* Install system dependencies
+* Download game server files during docker build or startup
+* Initialize any folders and files needed
+* Set an entrypoint to a startup script
+* On startup use etcd to write any config files needed
+* Start the game server in the foreground
+* Expose all inbound ports required
+* Expose all volumes required for watchers and controllers
+
+Dockerfile:
+
+```
+# Use a base with steamcmd and system dependencies already installed
+FROM bfosberry/steam_base
+MAINTAINER bfosberry
+
+# Add a local scripts directory
+ADD ./scripts /opt/server/scripts
+
+# Use a mounted steamcmd script to install gmod
+RUN $STEAMDIR/steamcmd.sh +runscript /opt/server/scripts/update_script
+
+# Bugfix
+RUN cp $SERVERDIR/bin/*.so $HOME/.steam/sdk32/; true
+
+# Add confd templates for config files
+ADD ./confd /opt/server/confd
+
+# Set file ownership 
+RUN sudo chown -R appuser:appuser /opt/
+
+WORKDIR /opt/server
+
+ENTRYPOINT /opt/server/scripts/start.sh
+
+#define ports
+EXPOSE 26901/udp
+EXPOSE 27005/udp
+EXPOSE 27015
+EXPOSE 27015/udp
+EXPOSE 27020/udp
+```
+
+The update_script is just a standard steam script:
+
+```
+@NoPromptForPassword 1
+@ShutdownOnFailedCommand 1
+login anonymous
+force_install_dir /opt/server/
+app_update 4020 validate
+quit
+```
+
+At this point have a docker image which downloads Garrys Mod at build time. We will need to provide a set of confd templates, as well as a set of script which must include a `start.sh` script to trigger the confd run and start the game server. The start script should pass any signals on to the game server to allow docker to trigger a safe shutdown when the container is terminated.
+
+Our `start.sh` script can simply run confd, and then start the game server. To start the game server we need to provide some config parameters like hostname, max players, ports etc. As such a script to start the game server itself will be written via confd as a script called `run`. 
+
+```
+confd -verbose -onetime -node "http://$ETCD_SERVER" -confdir /opt/server/confd/ -prefix "/_$SERVER_ID"
+chmod +x /opt/server/scripts/run
+run
+```
+
+In this case run simply invokes srcds_run with the correct arguments from etcd.
+
+```
+/opt/server/srcds_run -console -autoupdate -strictportbind -game garrysmod {{ if exists "/config/apikey" }} -authkey {{ getv "/config/apikey" }}{{ end }} {{ if exists "/config/collection_id" }} +host_workshop_collection {{ getv "/config/collection_id" }}{{ end }} +log on -maxplayers {{ getv "/config/max_players" }} +map {{ getv "/config/map" }} +sv_lan 0 +rcon_password "{{ getv "/config/rcon_password" }}" -strictportbind -ip 0.0.0.0 +port {{ getv "/ports/27015_UDP" }} +tv_port {{ getv "/ports/27020_UDP" }} +clientport {{ getv "/ports/27005_UDP" }} -steamport {{ getv "/ports/26901_UDP" }} 
+```
+
+For confd templates, aside from the run script, we also need a server config
+
+```
+{{ getv "/config/server_config" }}
+```
+
+Maplist
+
+```
+{{ getv "/config/maplist" }}
+```
+
+Mapcycle
+
+```
+{{ getv "/config/mapcycle" }}
+```
+
+And finally mount.cfg and mountdepots.txt to mount css/tf2 content
+
+```
+"gamedepotsystem"
+{
+	"tf"  {{ if exists "/mods/tf2-content/type" }} "1" {{ else }} "0" {{ end }}
+	"cstrike"  {{ if exists "/mods/css-content/type" }} "1" {{ else }} "0" {{ end }}
+}
+```
+
+```
+"mountcfg"
+{
+	{{ if exists "/mods/tf2-content/type" }} "tf" "/opt/mods/tf2-content/tf" {{ end }}
+	{{ if exists "/mods/css-content/type" }} "cs" "/opt/mods/css-content/cstrike" {{ end }}
+}
+```
+
+All these templates have corresponding .toml confd definitions indicating which etcd keyspaces to query, and where the templates will be places in the game server directory.
+
+The end result is a game server image that starts up, writes config dynamically based on etcd data and connected mods, and starts Garrys Mod.
+
+Often behaviour can be abstracted into parent images to simplify the work involved in specific, yet similar game servers. The final version of the Garrys Mod image repo is more complicated and abstracted than this document suggests. View it [here](https://github.com/bfosberry/gmod_server}
 
 #### Watcher Image
 
+A good example of a server that requires a watcher is Teamspeak. Upon startup a set of login credentials are geneated and written to logs. The (teamspeak_watcher)[https://github.com/bfosberry/teamspeak_watcher] reads the logs and persists the credentials to etcd inside the _$SERVER_ID namespace.
+
+The Dockerfile is based off of the same parent as the main game server, and installs some dependencies before adding the watcher script and setting an entrypoint.
+
+The watcher script should take no arguments, run in a loop, and exit when a sigterm is sent to the process.
+
+```
+FROM bfosberry/gamekick_base
+MAINTAINER bfosberry
+
+# install etcdctl
+RUN wget -O /tmp/etcd.tar.gz https://github.com/coreos/etcd/releases/download/v0.4.6/etcd-v0.4.6-linux-amd64.tar.gz
+RUN tar -xzf /tmp/etcd.tar.gz -C /opt && mv /opt/etcd-v0.4.6-linux-amd64 /opt/etcd
+
+VOLUME /opt/data
+
+ADD watch.sh /opt/watch.sh
+ENTRYPOINT ["/opt/watch.sh"]
+```
+
+All of the work is done within watch.sh, which simply sleeps, polls the logs, and updates when new information is found. View it [here](https://github.com/bfosberry/teamspeak_watcher/blob/master/watch.sh)
+
+Garrys Mod has no need for a watcher and so none has been created.
+
 #### Controller Image
+
+Teamspeak also provides a good example of using a controller. Should credentials be lost, the sqlite db will essentially be locked to the admin, so recovery, or reset requires deleting the container, wiping the database, or running custom commands.
+
+Much like the watcher, the controller is based off of the same base repo, installs some dependencies, adds the controller script, and sets it as an entrypoint.
+
+The controller script should take arguments in the form `action --arg1=value --arg2=value`. It should execute the command requrired and then terminate with a 0 exit code.
+
+```
+FROM bfosberry/gamekick_base
+MAINTAINER bfosberry
+
+USER root
+RUN apt-get update -y && apt-get install -y mysql-client
+
+VOLUME /opt/data
+
+ADD control.sh /opt/control.sh
+ENTRYPOINT ["/opt/control.sh"]
+```
