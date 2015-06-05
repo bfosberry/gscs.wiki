@@ -9,7 +9,7 @@ First we need to answer several questions:
 
 If we don't need to extract information, we don't need a watcher container. It's important to differentiate between information available with standard client admin tools, and information that needs to be directly extracted from the filesystem or served from within the game server. For example, generated teamspeak credentials need to be extracted via a watcher, however player stats on a source engine server can be extracted via rcon or the query port. You can also intentionally restrict access, like rcon, and abstract that behind watcher attributes in order to simplify the user interface.
 
-In this example we will not need to eztract any information from the container, and therefore will not need a watcher. For an example watcher see the [teamspeak_watcher](https://github.com/bfosberry/teamspeak_watcher)
+In this example we will not need to extract any information from the container, and therefore will not need a watcher. For an example watcher see the [teamspeak_watcher](https://github.com/bfosberry/teamspeak_watcher)
 
 2) Do we need to execute any actions against the container?
 
