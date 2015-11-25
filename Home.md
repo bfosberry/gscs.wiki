@@ -1,6 +1,6 @@
-| Version History | Updated At | 
-|-----------------|------------|
-| v0.1 | 4/24/15 | 
+| Version       | Changes                |       Date  |
+| ------------- |:----------------------:| -----------:|
+| 0.1           | initial schema version | 25 Nov 2015 |
 
 ![](http://i.imgur.com/ZOIHQ5U.jpg)
 Image courtesy of @tyndyll
