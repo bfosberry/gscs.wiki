@@ -2,7 +2,7 @@ The GSCS Metadata defines how a specific game server stack is deployed, configur
 
 ### Structure
 
-The structure of the metadata file is validated by the [central schema](https://github.com/bfosberry/gscs/blob/master/schemata/metadata.json). To verify your metadata file is valid, you can implement json validation in your infrastructure, or use simple online tools like this one: http://json-schema-validator.herokuapp.com/
+The structure of the metadata file is validated by the [central schema](https://github.com/bfosberry/gscs/blob/master/schemata/metadata.json). To verify your metadata file is valid, you can implement json validation in your infrastructure, or use simple online tools like this one: http://json-schema-validator.herokuapp.com/. To reference a specific metadata version, be sure to pull the metadata.json file from the relevant tag for your version, e.g. https://raw.githubusercontent.com/bfosberry/gscs/0.1.0/schemata/metadata.json.
 
 #### Info
 
