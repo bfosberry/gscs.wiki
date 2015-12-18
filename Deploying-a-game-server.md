@@ -4,11 +4,11 @@ Instructions will be laid out using basic docker commands to launch the stack, w
 
 ### Setup
 
-Lets assume we're using etcd for configuration, and that we have ENV vars `ETCD_SERVER` pointing at the etcd server, and `SERVER_ID` with an id for this game server unique within the system
+We'll be using a configure container to write config files, and pass a `SERVER_ID` with an unique id for this game server into each container.
 
 ### Config
 
-Before we start any containers, we need to set configuration in etcd. 
+Before we start any containers, we need to set up our configuration.
 
 ```
 $ jq .requires ./metadata
@@ -23,7 +23,7 @@ $ jq .requires ./metadata
     "name": "Max Players"
   }
 
-$ etcdctl --peers=$ETCD_SERVER set /_$SERVER_ID/config/max_players 16
+$ echo "MAX_PLAYERS=12" > config.env 
 ```
 
 ### Ports
@@ -44,7 +44,7 @@ $ jq .ports ./metadata
 
 For dynamic ports, you can allow a random port to be assigned by docker, however for non-dynamic ports, you need to pick a port ahead of time, assign it as both the inner and outer ports, and provide the port information to the container via etcd.
 
-Here is an example of setting up port 26901 UDP for non-dynamic mapping via selected port 34350, but allowing 27000 to be dynamically mapped:
+Here is an example of setting up port 26901 UDP for non-dynamic mapping via selected port 34350, but allowing 27000 to be dynamically mapped, by reverse mapping the selected dynamic port.
 
 ```
 $ etcdctl --peers=$ETCD_SERVER set /_$SERVER_ID/ports/26901_UDP 34350
