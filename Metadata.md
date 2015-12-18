@@ -16,8 +16,9 @@ The Info section allows for configuration of general definitions, such as name, 
 |docker_repo|required|The docker repo for the primary game server container image|
 |watcher_repo|optional|The docker repo for the watcher container image|
 |controller_repo|optional|The docker repo for the controller container image|
+|configure_repo|optional|The docker repo for the configuration container image|
 |shares|required|The resource shares required for the container, see the documentation on [Shares](#shares)|
-|configure_with|required|What method the game server should be configured with, currently only `etcd` is supported|
+|configure_with|required|What method the game server should be configured with, currently only `etcd` is supported (deprecated)|
 
 #### Shares
 
@@ -70,7 +71,7 @@ Actions can specify lists of arguments needed to execute on the controller
 
 ### Requires 
 
-All values needed to configure the game server are listed here. When a game server is deployed, any variables listed here must be set via the configuration method specified in the info section. Scripting inside the container should catch when required values are not present, and handle that contingency with defaults or appropriate error messages.
+All values needed to configure the game server are listed here. When a game server is deployed, any variables listed here must be passed as env vars in the configuration container specified in the info section. Scripting inside the container should catch when required values are not present, and handle that contingency with defaults or appropriate error messages, and write any necessary config files for the main game server container.
 
 |Field|Required|Description|
 |----------|------------|-----------|
