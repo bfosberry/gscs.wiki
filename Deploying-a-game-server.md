@@ -28,7 +28,7 @@ $ echo "MAX_PLAYERS=12" > config.env
 
 ### Ports
 
-Finally we'll need to provide port information to the inner container, so it knows what port to bind to.
+We'll need to provide port information to the inner container, so it knows what port to bind to.
 
 ```
 $ jq .ports ./metadata
@@ -55,21 +55,21 @@ This must be done for each value, and, as with any of these steps, can be done p
 
 ### Storage
 
-The first component we need is storage, this is defined under /info/storage_repo, which is optional. If this is the case, you can assume there is no storage requirement, and skip this step, omitting --volumes_from $STORAGE in later steps. If storage is spearate it allows us to stop and delete the game server container itself, and still expect the etcd and persisted files to remain in the storage container. When the game server container is next started and run, the data, such as config and maps, will still be available.
+The first component we need is storage, this is defined under /info/storage_repo, which is optional. If this is the case, you can assume there is no storage requirement, and skip this step, omitting --volumes_from $STORAGE in later steps. If storage is separate it allows us to stop and delete the game server container itself, and still expect the etcd and persisted files to remain in the storage container. When the game server container is next started and run, the data, such as config and maps, will still be available.
 
 ```
 $ STORAGE_REPO=`jq .info.storage_repo. ./metadata.json`
 $ docker run -d --name "$SERVER_ID-storage" $STORAGE_REPO
 ```
 
-If persistence beyond the life of the storage container is necessary, be sure to mount required volumes to the host also. 
+If persistence beyond the life of the storage container is necessary, be sure to mount required volumes to the host also. By using a S3 container as a storage_repo, for example, your data can be persisted beyond even the volume.
 
 ```
 $ mkdir -p /opt/data/$SERVER_ID
 $ docker run -d --name "$SERVER_ID-storage" -v /opt/data/$SERVER_ID/:/data $STORAGE_REPO
 ```
 
-The storage container should exit and remain stopped. 
+The storage container should exit with code 0 after being run and remain stopped. 
 
 ### Mods
 
