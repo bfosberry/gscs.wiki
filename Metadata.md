@@ -71,7 +71,7 @@ Actions can specify lists of arguments needed to execute on the controller
 
 ### Requires 
 
-All values needed to configure the game server are listed here. When a game server is deployed, any variables listed here must be passed as env vars in the configuration container specified in the info section. Scripting inside the container should catch when required values are not present, and handle that contingency with defaults or appropriate error messages, and write any necessary config files for the main game server container.
+All values needed to configure the game server are listed here. When a game server is deployed, any variables listed here must be passed as env vars in the configuration container specified in the info section. Scripting inside the container should catch when required values are not present, and handle that contingency with defaults or appropriate error messages, and write any necessary config files for the main game server container. If there are any required values, a configure container MUST be used.
 
 |Field|Required|Description|
 |----------|------------|-----------|
