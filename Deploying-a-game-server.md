@@ -23,6 +23,11 @@ $ jq .requires ./metadata
     "name": "Max Players"
   }
 
+```
+
+We'll start by writing an env file with the configuration we require.
+
+```
 $ echo "MAX_PLAYERS=12" > config.env 
 ```
 
