@@ -1,31 +1,30 @@
-Creating a new GSCS game server involves creating a metadata json file, as well as a number of docker containers for the various components of the stack. This document will go through the process using Garrys Mod as an example game server.
-
+Creating a new GSCS game server involves creating a metadata json file, as well as a number of docker containers for the various components of the stack. This document will go through the process using Teamspeak as an example.
 
 ### Prep
 
 First we need to answer several questions:
 
-1) Do we need to write any configuration files for the game server?
+1) Do we need to write any configuration files for the server?
 
-If we need to write any configuration, we'll need to provide the mechanism to do so via configuration container. The role of this container is to write the configuration to a volume, shared with the game server before the game server launches. This allows the container running the game server to be truly single purpose, and not care about translating any information about it's configuration.
+If we need to write any configuration, we'll need to provide the mechanism to do so via configuration container. The role of this container is to write the configuration to a volume, shared with the game server before the game server launches. This allows the container running the game server to be truly single purpose, and not care about translating any information about it's configuration. The written configuration should consist of configuration files and startup scripts containing the required parameters. 
 
-In this example we will not need to configure any aspects of the server beforehand, and therefore will not need a configurer. For an example of a configure container, see the [gmod_configurer(not yet complete)](https://github.com/bfosberry/gmod_configurer)
+In this example we will need to write the server config. For the completed container, see the [teamspeak_configurer(not yet complete)](https://github.com/bfosberry/teamspeak_configurer).
 
 2) Do we need to extract any information from the running container?
 
 If we don't need to extract information, we don't need a watcher container. It's important to differentiate between information available with standard client admin tools, and information that needs to be directly extracted from the filesystem or served from within the game server. For example, generated teamspeak credentials need to be extracted via a watcher, however player stats on a source engine server can be extracted via rcon or the query port. You can also intentionally restrict access, like rcon, and abstract that behind watcher attributes in order to simplify the user interface.
 
-In this example we will not need to extract any information from the container, and therefore will not need a watcher. For an example watcher see the [teamspeak_watcher](https://github.com/bfosberry/teamspeak_watcher)
+In this example we will need to extract any information from the container. For the completed container, see the [teamspeak_watcher](https://github.com/bfosberry/teamspeak_watcher).
 
 3) Do we need to execute any actions against the container?
 
-If we don't need to execute any actions, we don't need a controller. Again, it's important to differentiate between actions performable via the standard set of exposed ports, and those needing to be done within the system. For example, changing the map via rcon can be done through the client using the standard exposed ports, however running GC on files, or using an embedded cli may need a controller to proxy the command. Once again there may be a case where the desire is to abstract the complexities of a command system like rcon, using a set of container actions. 
+If we don't need to execute any actions, we don't need a controller. Again, it's important to differentiate between actions performable via the standard set of exposed ports, and those needing to be done within the closed system. For example, changing the map via rcon can be done through the client using the standard exposed ports, however running GC on files, or using an embedded cli may need a controller to proxy the command. Once again there may be a case where the desire is to abstract the complexities of a command system like a set of rcon commands, using container actions. 
 
-In this example we will not need to execute any actions against the container, and therefore will not need a controller. For an example controller, see the [teamspeak_controller](https://github.com/bfosberry/teamspeak_controller)
+In this example we will need to execute actions against the container.  For the completed container, see the [teamspeak_controller](https://github.com/bfosberry/teamspeak_controller).
 
 4) What mods do we want to support?
 
-Many mods are downloadable using host collections via the workshop, and we will be using this as the primary method, however external game content is still something we need to attach to the server. As such the mods we will support will be CSS and TF2 content.
+Many mods are downloadable using host collections via the workshop, and we will be using this as the primary method, however external game content is still something we need to attach to the server. In these cases, the content exists as an additional image we mount via volumes. For teamspeak, we don't need to attach any modes, but for an example, take a look at [the CSS Content Mod for Garrys Mod](https://github.com/bfosberry/css_content).
 
 ### Metadata
 
@@ -35,7 +34,7 @@ Now we can start building our metadata.
 
 Most of the info fields are fairly self explanatory. The repo names can be filled in later. We'll be configuring with etcd, this is the only supported method at present. 
 
-For shares, the simplest way to determine the shares values is to measure the resting memory and cpu usage of the container, and compare to values at a known number of users. Be aware that the resting resource usage of a fresh game server may be considerably less than one that has no active users but has been running for a while. One memory share is 1Mb of memory, and 1 cpu share is 0.1% of a cpu, which varies based on the speed of the cpu core. 
+For shares, the simplest way to determine the shares values is to measure the resting memory and cpu usage of the container, and compare to values at a known number of users. Be aware that the resting resource usage of a fresh game server may be considerably less than one that has no active users but has been running for a while. One memory share is 1Mb of memory, and 1 cpu share is a relative allotment of the available CPU cycles, which maxes out at 0.1% of a cpu core, and varies based on the speed of the cpu core. For example running a container with 500 shares by itself would give it 100% of the CPU. If another container is started with 100 shares, the initial container would get 500/(500+100)*100 % of the CPU. If the total shares get above 1000 for a single host, then it should be considered overloaded. 
 
 Keep in mind that shares are a guide, and are not strictly tied to the target max users for the game server. Underallocating memory may cause errors, but cpu shares are allocated based on a ratio of arbritrary shares. The base level of 0.1% of a cpu provides a common allocation point. 
 
@@ -43,17 +42,16 @@ For our example, this should work:
 
 ```
 {
-	"name": "gmod",
+	"name": "teamspeak",
 	"version": "0.1",
-	"schema_version": "0.1",
-	"docker_repo": "bfosberry/gmod-server",
+	"schema_version": "0.1.1",
+	"docker_repo": "bfosberry/teamspeak",
 	"shares": {
 	    "cpu_share": 200,
 	    "mem_share": 300,
 	    "cpu_shares_per_slot": 50,
 	    "mem_shares_per_slot": 20
-	},
-	"configure_with": "etcd"
+	}
 }
 ```
 
