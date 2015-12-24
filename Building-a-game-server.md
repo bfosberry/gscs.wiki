@@ -9,7 +9,7 @@ First we need to answer several questions:
 
 If we need to write any configuration, we'll need to provide the mechanism to do so via configuration container. The role of this container is to write the configuration to a volume, shared with the game server before the game server launches. This allows the container running the game server to be truly single purpose, and not care about translating any information about it's configuration.
 
-In this example we will not need to configure any aspects of the server beforehand, and therefore will not need a configurer. For an example of a configure container, see the [gmod_configurer](https://github.com/bfosberry/gmod_configurer)
+In this example we will not need to configure any aspects of the server beforehand, and therefore will not need a configurer. For an example of a configure container, see the [gmod_configurer(not yet complete)](https://github.com/bfosberry/gmod_configurer)
 
 2) Do we need to extract any information from the running container?
 
