@@ -2,7 +2,7 @@ A GSCS repository is defined as a stack of related components, often reusable, a
 
 ### Components
 
-A GSCS stack consists of a storage image, game server image and optional controller and watcher images. 
+A GSCS stack consists of a storage image, game server image and optional configuration, controller and watcher  images. 
 
 #### Storage
 
@@ -14,7 +14,7 @@ This container is where the relevant game server is downloaded and executed. Ide
 
 #### Configurer (optional)
 
-This component should take a standard configuration via a mechanism like ENV variables, etcd, etc, and convert that information into a format readable by the game server. This data should be written to volume, and readable by the game sever itself. The game server should wait for a signal from this container before consuming the configuration and starting.
+This component should take a standard configuration via environment variables, and convert that information into a format readable by the game server. This data should be written to a volume, and will therefore be readable by the game sever itself. The game server should wait for a signal from this container before consuming the configuration and starting.
 
 #### Controller (optional)
 
