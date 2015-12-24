@@ -6,11 +6,15 @@ A GSCS stack consists of a storage image, game server image and optional control
 
 #### Storage
 
-The storage container offloads the persistent storage of the game server container. This is achieved through volume mounts. Typically a game server container is run after the relevant storage container has been started, and is run using a blanket --volumes-from argument. A storage image is non-functional, and can be one of the smaller, barebones images available, however it SHOULD have the same base as the main game server container.
+The storage container offloads the persistent storage of the game server container. This is achieved through volume mounts. Typically a game server container is run after the relevant storage container has been started, and is run using a blanket --volumes-from argument. A storage image is non-functional, and can be one of the smaller, barebones images available, however it SHOULD have the same base as the main game server container to reduce compatibility issues. i.e. use the same base Ubuntu/Debian etc container, rather than using the image with steamcmd or the game serer binary installed.
 
 #### Game server
 
-This container is where the relevant game server is downloaded, configured and executed. Ideally downloading is done during the build stage. Configuration can be done via etc, consul, or environment, and from here must be written to whatever configuration file format the game server understands. The game server is run in the foreground of the container, and so can be stopped using standard container signals.
+This container is where the relevant game server is downloaded and executed. Ideally downloading is done during the image build stage. The game server is run in the foreground of the container, and so can be stopped using standard container signals. This should be a barebones container, configured to offload access to any components running alongside the container, but to do nothing itself, other than run the game server.
+
+#### Configurer (optional)
+
+This component should take a standard configuration via a mechanism like ENV variables, etcd, etc, and convert that information into a format readable by the game server. This data should be written to volume, and readable by the game sever itself. The game server should wait for a signal from this container before consuming the configuration and starting.
 
 #### Controller (optional)
 
