@@ -33,7 +33,7 @@ Shares define what resources the container needs to run, based on scale. Shares 
 
 ### Provides
 
-Any information extracted from the game server container is listed here. This data will be available in via the configuration mechanism, currently this is only etcd. As such any provided data should be available via `/_$SERVER_ID/provides/$key/`.
+Any information extracted from the game server container is listed here. This data will be available in via whatever mechanism is used by the watcher container.
 
 By default it is assumed that an error message may be returned via this mechanism.
 
@@ -84,7 +84,7 @@ All values needed to configure the game server are listed here. When a game serv
 
 ### Maps
 
-A list of maps provided by the game server is listed here, this can be used to dynamically populated server lists and scripts, however it is possible that other maps can be added manually, or via steam host collections, which cannot be accounted for. As such this map list should not be relied on in cases where it is possible to add other maps behind the scenes.
+A list of maps provided by the game server is listed here, this can be used to dynamically populate server lists and scripts, however it is possible that other maps can be added manually, or via steam host collections, which cannot be accounted for in configuration due to their dynamic nature. As such this map list should not be relied on in cases where it is possible to add other maps behind the scenes. This map list can be established to provide starting values, and seed initial rotation lists.
 
 |Field|Required|Description|
 |----------|------------|-----------|
@@ -94,7 +94,7 @@ A list of maps provided by the game server is listed here, this can be used to d
 
 ### Mods
 
-A list of compatible, and containerized mods is listed here. Each entry should have an affiliated docker image, with the appropriate mod made available via a volume mount. When starting a game server container with mods, the mod storage container should be started first, with the primary container started after, mounting the volumes from the mod storage container. During startup,  the primary game server container should run scripts to copy/link the content to the required folders in the structure of the game server.
+A list of compatible, and containerized mods is listed here. Each entry should have an affiliated docker image, with the appropriate mod made available via a volume mount. When starting a game server container with mods, the mod storage container should be started first, with the primary container started after, mounting the volumes from the mod storage container. During startup,  the primary game server container should run scripts to copy/link the content to the required folders in the structure of the game server, if this needs to be initialized at all.
 
 |Field|Required|Description|
 |----------|------------|-----------|
@@ -109,12 +109,12 @@ A list of compatible, and containerized mods is listed here. Each entry should h
 
 ### Ports
 
-Each inbound port required for the game server is listed here. Any paired ports, i.e. a port where there is both a tcp and udp bind, should be bound to the same external port. Depending on the game server, it may be necessary to statically configure ports and maintain that binding when the game server is re-created/migrated, so that bookmarked game servers are still accessible. 
+Each inbound port required for the game server is listed here. Any paired ports, i.e. a port where there is both a tcp and udp bind, should be bound to the same external port. Depending on the game server, it may be necessary to statically configure ports and maintain that binding when the game server is re-created/migrated, so that bookmarked game servers are still accessible. Servers can require static port mappings, with matching inner and outer ports for routing purposes can sometimes use dynamic port allocation. This is achieved by binding the application to the same port inside the container as traffic is being routed to, and routing traffic from the standard internal port to the bound dynamic port.
 
 |Field|Required|Description|
 |----------|------------|-----------|
 |name|required|The name of the port|
 |description|optional|A description of the port|
 |port|required|The port number|
-|protocol|required|The protocol of the port, (tcp/udp)|
+|protocol|required|The protocol of the port, (tcp/udp/both)|
 |dynamic|required|Whether the inner port needs to equal the outer port, dynamic means they don't need to match and can be dynamically assigned|
