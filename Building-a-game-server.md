@@ -32,11 +32,9 @@ Now we can start building our metadata.
 
 #### Info
 
-Most of the info fields are fairly self explanatory. The repo names can be filled in later. We'll be configuring with etcd, this is the only supported method at present. 
+Most of the info fields are fairly self explanatory.
 
-For shares, the simplest way to determine the shares values is to measure the resting memory and cpu usage of the container, and compare to values at a known number of users. Be aware that the resting resource usage of a fresh game server may be considerably less than one that has no active users but has been running for a while. One memory share is 1Mb of memory, and 1 cpu share is a relative allotment of the available CPU cycles, which maxes out at 0.1% of a cpu core, and varies based on the speed of the cpu core. For example running a container with 500 shares by itself would give it 100% of the CPU. If another container is started with 100 shares, the initial container would get 500/(500+100)*100 % of the CPU. If the total shares get above 1000 for a single host, then it should be considered overloaded. 
-
-Keep in mind that shares are a guide, and are not strictly tied to the target max users for the game server. Underallocating memory may cause errors, but cpu shares are allocated based on a ratio of arbritrary shares. The base level of 0.1% of a cpu provides a common allocation point. 
+For shares, the simplest way to determine the shares values is to measure the resting memory and cpu usage of the container, and compare to values at a known number of users. Be aware that the resting resource usage of a fresh game server may be considerably less than one that has no active users but has been running for a while. One memory share is 1Mb of memory, and 1 cpu share is a relative allotment of the available CPU cycles compared to other containers sharing the host. How many cpu cycles are available to the container depends firstly on the allotment of shares on the host, and also how many cycles are free from other containers. Under load the container is guaranteed a relative share, but can normally use any free cycles. The effective share limit entirely depends on the underlying hardware on the host, and the total number of allocated shares across all containers.
 
 For our example, this should work:
 
@@ -44,18 +42,19 @@ For our example, this should work:
 {
 	"name": "teamspeak",
 	"version": "0.1",
-	"schema_version": "0.1.1",
+	"schema_version": "3.0.11.4",
 	"docker_repo": "bfosberry/teamspeak",
+        "watcher_repo" : "bfosberry/teamspeak_watcher",
+        "controller_repo" : "bfosberry/teamspeak_controller",
+        "storage_repo" : "bfosberry/gamekick_storage",
 	"shares": {
-	    "cpu_share": 200,
-	    "mem_share": 300,
-	    "cpu_shares_per_slot": 50,
-	    "mem_shares_per_slot": 20
+          "cpu_shares" : 10,
+          "mem_shares" : 100,
+          "cpu_shares_per_slot" : 10,
+          "mem_shares_per_slot" : 20
 	}
 }
 ```
-
-We don't define storage, watcher or controller repos, since we don't need to persist data, extract information, or trigger actions.
 
 #### Provides
 
