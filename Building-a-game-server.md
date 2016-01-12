@@ -58,120 +58,83 @@ For our example, this should work:
 
 #### Provides
 
-Most of the fields are self explanatory here, the default value is the assumed value when the the data field is not set, and visibility can be used to obscure some values from the end user.
-
-In our example, we don't have a watcher container, so no data is provided, however we expose an error field for troubleshooting or exposing errors during server startup:
+Most of the fields are self explanatory here, the default value is the assumed value when the the data field is not set, and visibility can be used to obscure some values from the end user. Our server has the following provided information.
 
 ```
 "provides": [
-    {
-        "name": "Error",
-        "data_type": "string",
-        "key": "error",
-        "default_value": "",
-        "visible": false,
-        "description": "If the container is in error"
+    { "name" : "Username",
+      "data_type" : "string",
+      "key" : "username",
+      "default_value" : "",
+      "visible" : true
+    },
+    { "name" : "Password",
+      "data_type" : "string",
+      "key" : "password",
+      "default_value" : "",
+      "visible" : true
+    },
+    { "name" : "Admin Token",
+      "data_type" : "string",
+      "key" : "admin_token",
+      "default_value" : "",
+      "visible" : true
+    },
+    { "name" : "Error",
+      "data_type" : "string",
+      "key" : "error",
+      "default_value" : "",
+      "visible" : false
     }
 ]
 ```
 
 #### Responds To
 
-Any actions defined for the controller are defined in `responds_to`. `name` and `key` should reflect the action, with `name` being a human readable form, and `key` and automation friendly form. The args list describes any further flags to be passed to the command. The final form executed in the controller container should be of the form
+Any actions defined for the controller are defined in `responds_to`. `name` and `key` should reflect the action, with `name` being a human readable form, and `key` and automation friendly form. The args list describes any further flags to be passed to the command. The final command executed in the controller container should be of the form
 
 ```
 key --arg1.name=arg1.value --arg2.name=arg2.value
 ```
 
-In our example we have no controller, and therefore no actions.
+In our example we have the following responsive commands.
 
 ```
-"responds_to": []
+"responds_to": [
+    { "name": "Decom",
+      "key": "decom",
+      "args": []
+    }
+]
 ```
 
 #### Requires
 
-Any configuration parameters required by the game server are defined under `requires`. Etcd supports multiline strings as values, so it is possible to push entire config files as single configuration paramters. Similarly in situations where all possible/relevant configuration fields are known, confd can be used to write complex config files from etcd.
+Any configuration parameters required by the game server are defined under `requires`, and are passed into the configurer as bash ENV vars. Since these do not support multiline strings, it may be necessary to encode this data into a format allowing it to be transferred via this method. The configurer service should generate any required config files, and provide them to the game server container via a volume mount.
 
-In our example, we cannot predict all config fields if we use steam host collections, and so it is better to provide the end user with the ability to paste in server configs.
+When steam host collections are used we cannot predict all possible config fields and so it is better to provide the end user with the ability to paste in entire server configs.
 
 `name` represents a human readable config parameter name, while `key` holds the config file/command line field name. The default value can be used to provide the user with suggestions, and should the user not provide a value for a required parameter, the default value can be automatically used. `customizable` indicates whether a field should primarily be used for automation.
-
-In our example we will pass in an entire config file, along with a number of command line parameters. The api key and collection id are optional, and are only applied if present. They allow custom mods to be downloaded at runtime.
 
 ```
 "requires": [
     {
-        "name": "Rcon Password",
-        "key": "rcon_password",
-        "data_type": "string",
-        "default_value": "password123",
-        "required": true,
-        "customizable": true,
-        "description": "The server admin password, change this immediately"
-    },
-    {
-        "name": "Map list",
-        "key": "maplist",
-        "data_type": "string",
-        "default_value": "gm_construct\ngm_flatgrass",
-        "required": true,
-        "customizable": true,
-        "description": "List of maps available to the server, one map per line"
-    },
-    {
-        "name": "Map cycle",
-        "key": "mapcycle",
-        "data_type": "string",
-        "default_value": "gm_construct\ngm_flatgrass",
-        "required": true,
-        "customizable": true,
-        "description": "List of maps to be automatically cycled by the server, one map per line"
-    },
-    {
-        "name": "API Key",
-        "key": "apikey",
+        "name": "Query Whitelist",
+        "key": "query_whitelist",
         "data_type": "string",
         "default_value": "",
         "required": false,
         "customizable": true,
-        "description": "Your steam api key, used to download collections"
+        "description": "The newline separated list of query interface whitelisted hosts"
     },
     {
-        "name": "Collection ID",
-        "key": "collection_id",
+        "name": "Query Blacklist",
+        "key": "query_blacklist",
         "data_type": "string",
         "default_value": "",
         "required": false,
         "customizable": true,
-        "description": "Id of the steam collection to install on this server, requires an api key"
-    },
-    {
-        "name": "Server Config",
-        "key": "server_config",
-        "data_type": "string",
-        "default_value": "hostname \"My Garrys Mod Server\"",
-        "required": true,
-        "customizable": true,
-        "description": "Custom server.cfg contents"
-    },
-    {
-        "name": "Starting Map",
-        "key": "map",
-        "data_type": "string",
-        "default_value": "gm_construct",
-        "required": true,
-        "customizable": true,
-        "description": "Map the server should start up on"
-    },
-    {
-        "name": "Max Players",
-        "key": "max_players",
-        "data_type": "integer",
-        "default_value": 16,
-        "required": true,
-        "customizable": true,
-        "description": "Maximum number of players allowed to connect to the server at a time"
+        "description": "The newline separated list of query interface blacklisted hosts
     }
 ]
 ```
@@ -180,7 +143,9 @@ In our example we will pass in an entire config file, along with a number of com
 
 The map object is simple, with an optional image url for building interfaces on top of the specification.
 
-Our example has two default maps. More are added by mods, which will be covered in the [mod](#mod) section, and by host collections, which cannot be predicted making the maps listing for this example incomplete.
+Our example has no maps. Beyond the default set of maps, more can added by mods, which will be covered in the [mod](#mod) section, and by host collections, which cannot be predicted.
+
+Normally a map list would look something like this:
 
 ```
 "maps": [
@@ -199,7 +164,7 @@ Mods have many of the same attributes as the top level info object. The `key` is
 
 A mod can provide additional maps, which are listed here, much in the same way they are in the [maps](#maps) section. Some mods may cause additional load, so a mod can require further resource shares, additional to the standard shares.
 
-For our example we will be adding CSS and TF2 content. Since maps are incomplete, they are omitted, however we add additional resources shares for servers with this content. Keep in mind mod shares should stack, so with values too high here, the server may over-request shares. There is no requirement for a mod to request additional shares at all.
+For our example we have no mods, however shown here is an example of adding CSS and TF2 content. Since maps are incomplete, they are omitted, however we add additional resources shares for servers with this content. Keep in mind mod shares should stack, so with values too high here, the server may over-request shares. There is no requirement for a mod to request additional shares at all.
 
 ```
 "mods": [
@@ -246,45 +211,22 @@ Finally, we need to list all inbound ports needing to be mapped. The port number
 
 The simplest way to discover what ports are needed is to start a game server inside a container, and run `netstat -al` to list active ports and protocols. Be aware that in some cases a single configuration entry to listen on one port, will listen to both tcp and udp traffic. Any time this happens, the safest way to deploy the server is to statically map both inner ports to the same outer port. 
 
-In our example the ports we will be using are all standard source server ports. Because of how source servers announce and are polled, we cannot allow any dynamic ports.
+In our example the ports we will be using are all standard teamspeak server ports. We can also use dynamic port allocation.
 
 ```
 "ports": [
-    {
-        "port": "27005",
-        "protocol": "udp",
-        "name": "Client",
-        "description": "Game client port",
-        "dynamic": false
-    },
-    {
-        "port": "27015",
-        "protocol": "udp",
-        "name": "Host",
-        "description": "Game Listen port",
-        "dynamic": false
-    },
-    {
-        "port": "27015",
-        "protocol": "tcp",
-        "name": "Rcon ",
-        "description": "Remote console port for server admin",
-        "dynamic": false
-    },
-    {
-        "port": "27020",
-        "protocol": "udp",
-        "name": "SteamTv",
-        "description": "Steam TV port",
-        "dynamic": false
-    },
-    {
-        "port": "26901",
-        "protocol": "udp",
-        "name": "VAC",
-        "description": "Steam VAC port",
-        "dynamic": false
-    }
+   { "port" : 9987,
+      "protocol": "udp",
+      "name": "Ts3 voice Port",
+      "dynamic": true },
+    { "port": 10011,
+      "protocol": "tcp",
+      "name" :"Ts3 query port",
+      "dynamic": true },
+    { "port": 30033,
+      "protocol": "tcp",
+      "name": "Ts3 file transfer port",
+      "dynamic": true }
 ]
 ```
 
